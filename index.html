@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mamasita</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    position: relative;
+}
+
+/* SCROLLING BACKGROUND LETTER (CLEAR) */
+body::before {
+    content:"";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 200%;
+    /* Replace with your own image path or full URL */
+    background: url('letter.jpeg') no-repeat center center;
+    background-size: cover;
+    animation: scrollLetter 60s linear infinite;
+    z-index: 0;
+}
+@keyframes scrollLetter {
+    0% { top: 0; }
+    100% { top: -100%; }
+}
+
+/* PINK OVERLAY */
+body::after {
+    content:"";
+    position:absolute;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background: rgba(255,192,203,0.2);
+    z-index: 1;
+}
+
+/* CONTAINERS */
+.container {
+    background: rgba(255,255,255,0.95);
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 350px;
+    z-index: 2;
+    position: relative;
+}
+
+/* BUTTONS */
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.yes {
+    background: hotpink;
+    color: white;
+    transition: transform 0.2s;
+}
+
+.no {
+    background: gray;
+    position: absolute;
+}
+
+/* INPUT */
+input {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    width: 80%;
+}
+
+/* HIDDEN ELEMENTS */
+.hidden { display: none; }
+
+/* FLOATING HEARTS */
+.heart {
+    position: absolute;
+    color: red;
+    font-size: 20px;
+    animation: float 5s linear infinite;
+}
+@keyframes float {
+    0% { transform: translateY(100vh) scale(1); opacity:1; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<!-- FLOATING HEARTS -->
+<div id="hearts"></div>
+
+<!-- STEP 0: Play Game -->
+<div class="container" id="step0">
+    <h2>Do you want to play a game? 🎮💖</h2>
+    <button class="yes" onclick="nextStep(1)">Yes 💖</button>
+</div>
+
+<!-- STEP 1 -->
+<div class="container hidden" id="step1">
+    <h2>Hey you... 💖</h2>
+    <p>Someone was thinking about you today...<br>Do you wanna know who?</p>
+    <button class="yes" id="yes1" onclick="nextStep(2)">Yes 💖</button>
+    <button class="no" id="no1">No 🙈</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="container hidden" id="step2">
+    <p>This person loves you 3000 times 💘</p>
+    <p>Type her full names 👇🏽</p>
+    <input id="nameInput" placeholder="Type her full names">
+    <br><br>
+    <button onclick="checkName()">Submit</button>
+    <p id="error" style="color:red;"></p>
+</div>
+
+<!-- STEP 3 -->
+<div class="container hidden" id="step3">
+    <p>On a scale of 1 to 10… how much do you miss her? 💕</p>
+    <input id="scaleInput" type="number" min="10" max="10">
+    <br><br>
+    <button onclick="checkScale()">Continue</button>
+</div>
+
+<!-- STEP 4 -->
+<div class="container hidden" id="step4">
+    <p>Pick our song 🎵</p>
+    <button onclick="selectSong('I Wanna Know Joe')">I Wanna Know - Joe</button>
+    <button onclick="selectSong('Raindance Tems')">Raindance - Tems</button>
+    <button onclick="selectSong('Joro Wizkid')">Joro - Wizkid</button>
+    <button onclick="selectSong('Mirrors Justin Timberlake')">Mirrors - Justin Timberlake</button>
+    <button onclick="selectSong('The Only Reason JP Cooper')">The Only Reason - JP Cooper</button>
+    <button onclick="selectSong('Call It What You Want Ru.Gold')">Call It What You Want - Ru.Gold</button>
+    <button onclick="selectSong('Heart of a Woman Summer Walker')">Heart of a Woman - Summer Walker</button>
+    <button onclick="selectSong('Is It a Crime Mariah The Scientist')">Is It a Crime - Mariah The Scientist</button>
+    <button onclick="selectSong('Burning Blue Mariah The Scientist')">Burning Blue - Mariah The Scientist</button>
+    <button onclick="selectSong('Finally Over It Summer Walker')">Finally Over It - Summer Walker</button>
+    <br><br>
+    <button id="nextSongBtn" class="yes hidden" onclick="nextStep(5)">Next 💖</button>
+</div>
+
+<!-- STEP 5 -->
+<div class="container hidden" id="step5">
+    <p>She’s actually ashamed to text you…</p>
+    <p>Just call her on <b>0640880022</b> 💌</p>
+    <button class="yes" id="yes5" onclick="nextStep(6)">Okay 💖</button>
+    <button class="no" id="no5">No 🙈</button>
+</div>
+
+<!-- STEP 6 -->
+<div class="container hidden" id="step6">
+    <h2>🐄💕🐄</h2>
+    <p> Thank you 😘</p>
+</div>
+
+<script>
+/* Smooth NO + grow YES, stays fully on screen */
+function setup(noId, yesId){
+    let no = document.getElementById(noId);
+    let yes = document.getElementById(yesId);
+
+    no.style.position = "absolute"; 
+
+    no.addEventListener("mouseover", ()=>{
+        // Random new position keeping the button fully inside the screen
+        let maxX = window.innerWidth - no.offsetWidth - 10;
+        let maxY = window.innerHeight - no.offsetHeight - 10;
+        let newX = Math.random() * maxX;
+        let newY = Math.random() * maxY;
+
+        no.style.transition = "all 0.3s ease";
+        no.style.left = newX + "px";
+        no.style.top = newY + "px";
+
+        // Grow YES
+        let currentScale = parseFloat(yes.getAttribute("data-scale") || 1);
+        currentScale += 0.2;
+        yes.style.transform = "scale(" + currentScale + ")";
+        yes.setAttribute("data-scale", currentScale);
+    });
+}
+
+setup("no1","yes1");
+setup("no5","yes5");
+
+/* Navigation */
+function nextStep(step){
+    document.querySelectorAll(".container").forEach(el=>el.classList.add("hidden"));
+    document.getElementById("step"+step).classList.remove("hidden");
+}
+
+/* Name check */
+function checkName(){
+    let val = document.getElementById("nameInput").value.toLowerCase().trim();
+    if(val === "ritlhavile leol makondo"){
+        nextStep(3);
+    } else {
+        document.getElementById("error").innerText="Wrong 😭 try again";
+    }
+}
+
+/* Scale check */
+function checkScale(){
+    let val = document.getElementById("scaleInput").value;
+    if(val >= 1 && val <= 10){
+        nextStep(4);
+    }
+}
+
+/* Song select */
+function selectSong(name){
+    window.open("https://open.spotify.com/search/"+encodeURIComponent(name));
+    document.getElementById("nextSongBtn").classList.remove("hidden");
+}
+
+/* Floating hearts */
+function createHeart(){
+    let h = document.createElement("div");
+    h.className="heart";
+    h.innerHTML="💖";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(Math.random()*20+10)+"px";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+}
+setInterval(createHeart,300);
+</script>
+</body>
+</html>
